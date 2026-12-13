@@ -119,7 +119,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const siteRoot = new URL('.', pageUrl);
     const publicPaths = new Set(
         ['./', 'index.html', 'valet-trash-service-dfw.html',
-         'valet-trash-plano.html', 'for-property-managers.html']
+         'valet-trash-plano.html', 'for-property-managers.html',
+         'services.html', 'valet-trash-collin-county.html']
             .map((path) => new URL(path, siteRoot).pathname)
     );
 
@@ -148,6 +149,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (button.disabled) return;
 
             const data = new FormData(quoteForm);
+            data.set('MetroMaid website', 'https://www.metromaidvalettrash.com/');
             campaign.forEach((value, key) => data.set(key, value));
 
             button.disabled = true;
