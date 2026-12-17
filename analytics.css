@@ -1,0 +1,12 @@
+.mm-privacy-button{position:fixed;bottom:12px;left:12px;z-index:1001;padding:8px 12px;border:1px solid #c7d5e0;border-radius:6px;background:#fff;color:#102d45;font:600 13px/1.4 system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px #0002}
+.mm-privacy-panel{position:fixed;bottom:56px;left:12px;right:12px;margin:0 auto;z-index:1002;max-width:720px;max-height:65vh;overflow:auto;padding:20px;border:1px solid #c7d5e0;border-radius:10px;background:#fff;color:#102d45;box-shadow:0 4px 24px #0003;font:15px/1.5 system-ui,sans-serif;text-align:left}
+.mm-privacy-panel[hidden]{display:none!important}
+.mm-privacy-panel h2{font-size:19px;margin:0 0 8px;color:#102d45}
+.mm-privacy-panel p{font-size:15px;line-height:1.5;color:#102d45;margin:8px 0}
+.mm-privacy-panel a{color:#075a91;text-decoration:underline}
+.mm-privacy-panel summary{cursor:pointer;font-weight:600}
+.mm-privacy-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.mm-privacy-actions button{flex:1 1 auto;min-height:44px;padding:9px 14px;border:1px solid #48687e;border-radius:6px;background:#f2f7fa;color:#102d45;font:600 14px system-ui,sans-serif;cursor:pointer}
+.mm-privacy-actions button:disabled{opacity:.6;cursor:not-allowed}
+.mm-privacy-button:focus-visible,.mm-privacy-panel :focus-visible{outline:3px solid #075a91;outline-offset:3px}
+@media(max-width:480px){.mm-privacy-panel{max-height:58vh;padding:16px}.mm-privacy-actions{gap:8px}}

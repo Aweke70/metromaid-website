@@ -163,6 +163,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
                 if (!response.ok) throw new Error('Quote request failed');
 
+                try { window.metroMaidAnalytics?.quoteSucceeded(); } catch { /* Analytics must never affect a submitted quote. */ }
                 quoteForm.reset();
                 status.textContent = 'Thank you. Your quote request was sent.';
             } catch {
