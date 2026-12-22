@@ -40,9 +40,9 @@ const privacy=el("p","small"); link(privacy,"Cloudflare AI data policy","https:/
 const aiAsk=makeBtn("","Ask AI",beginAI);const aiCancel=makeBtn("","Cancel",()=>resetAI());
 const challenge=el("div","challenge");
 ai.append(aiMessage,privacy,aiAsk,document.createTextNode(" "),aiCancel,challenge);
-const compose=el("form","compose");
-const input=el("input");input.placeholder="Ask a question…";input.maxLength=300;input.required=true;input.setAttribute("aria-label","Ask MetroMaid a question");input.autocomplete="off";
-const send=el("button","send","Send");send.type="submit";
+const compose=el("div","compose");compose.setAttribute("role","group");compose.setAttribute("aria-label","Send a chat message");
+const input=el("input");input.type="text";input.placeholder="Ask a question…";input.maxLength=300;input.setAttribute("aria-label","Ask MetroMaid a question");input.autocomplete="off";input.enterKeyHint="send";
+const send=makeBtn("send","Send",sendQuestion);
 compose.append(input,send);
 panel.append(header,note,log,chips,ai,compose);root.append(launcher,panel);
 let pending="",widgetId=null,loading=null,generation=0;
@@ -70,6 +70,7 @@ function failAI(current){if(current!==generation)return;resetAI();answer("UNKNOW
 async function submitAI(token,current){if(current!==generation||!pending)return;const q=pending;pending="";
  try{const r=await fetch(apiURL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q,token}),signal:AbortSignal.timeout(12000),credentials:"omit",cache:"no-store"});const result=await r.json();if(current!==generation)return;resetAI();answer(r.ok?result.label:"UNKNOWN");}catch{failAI(current);}}
 for(const [label,q] of [["Services","What services do you offer?"],["Pricing","How much does it cost?"],["Service areas","Where do you provide service?"],["Consultation","Can I schedule a consultation?"],["Contact","How do I contact you?"]])chips.append(makeBtn("chip",label,()=>ask(q)));
-compose.addEventListener("submit",event=>{event.preventDefault();const q=input.value.slice(0,300);input.value="";ask(q);});
+function sendQuestion(){const q=input.value.slice(0,300).trim();if(!q)return;input.value="";ask(q);}
+input.addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.isComposing&&event.keyCode!==229){event.preventDefault();sendQuestion();}});
 root.addEventListener("keydown",event=>{if(event.key==="Escape"&&!panel.hidden){event.preventDefault();show(false);}});
 bubble("Hello! I’m MetroMaid’s automated assistant. Ask about our services, pricing, coverage, pickup schedule, or property consultations.");
