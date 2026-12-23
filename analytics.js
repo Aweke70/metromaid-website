@@ -52,13 +52,13 @@
         page_referrer: safeReferrer,
         traffic_source: source
     });
-    function event(name) {
+    function event(name, consultation = false) {
         if (!started || consent !== 'granted' || browserOptOut()) return false;
         // Callers cannot inject event parameters or user-entered data.
         if (!['page_view', 'generate_lead', 'proposal_request', 'phone_click'].includes(name)) return false;
         window.gtag('event', name, { ...base,
             send_to: ID,
-            ...(name === 'generate_lead' ? { form_id: 'quote_request', lead_type: 'proposal' } : {}),
+            ...(name === 'generate_lead' ? { form_id: consultation ? 'chatbot_consultation' : 'quote_request', lead_type: consultation ? 'consultation' : 'proposal' } : {}),
             ...(name === 'proposal_request' ? { request_stage: 'started' } : {}),
             ...(name === 'phone_click' ? { contact_method: 'phone' } : {})
         });
@@ -173,7 +173,8 @@
         });
     }
     window.metroMaidAnalytics = Object.freeze({
-        quoteSucceeded: () => event('generate_lead')
+        quoteSucceeded: () => event('generate_lead'),
+        consultationSucceeded: () => event('generate_lead', true)
     });
     start();
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready, { once: true });

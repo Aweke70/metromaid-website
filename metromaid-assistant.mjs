@@ -1,4 +1,5 @@
 import {ANSWERS,classify,sensitive,QUOTE,PHONE,EMAIL} from "./assistant-core.mjs";
+import {consultationForm} from './consultation.mjs';
 const cfg=document.getElementById("metromaid-assistant-script")?.dataset||{};
 const host=document.createElement("div");
 host.id="metromaid-assistant-host";
@@ -21,6 +22,7 @@ style.textContent=`
 @media(max-height:440px){.panel{height:calc(100dvh - 18px);max-height:calc(100dvh - 18px)}:host{bottom:8px}.chips{display:none}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 `;
+style.textContent+=`.consultation label{display:block;margin:9px 0;font-size:12px;font-weight:650}.consultation input,.consultation select{display:block;width:100%;padding:9px;border:1px solid #b9c9dc;border-radius:8px;background:white;color:#192b46;font-size:16px}.consultation button{padding:10px;margin:5px 0;border-radius:8px;background:#0b5ed7;color:white}.consultation p{font-size:12px}.consultation{margin-top:12px}`;
 root.append(style);
 const el=(tag,cls,txt)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(txt)node.textContent=txt;return node;};
 const makeBtn=(cls,txt,cb)=>{const b=el("button",cls,txt);b.type="button";b.addEventListener("click",cb);return b;};
@@ -31,7 +33,7 @@ const header=el("div","header"),heading=el("div","heading");
 heading.append(el("strong","","MetroMaid Assistant"),el("small","",aiReady?"Automated website assistant · AI available":"Automated website assistant"));
 const close=makeBtn("close","×",()=>show(false));close.setAttribute("aria-label","Close chat");
 header.append(el("div","mark","MM"),heading,close);
-const note=el("div","note","Please do not enter personal details, account information, or access codes. Quote requests are sent via Formspree; appointments are booked through Google Calendar. MetroMaid uses those details to respond to your request.");
+const note=el("div","note","Please do not enter private details in chat. Use the consultation form for contact details sent via Formspree. Appointments are booked separately through Google Calendar.");
 const log=el("div","log");log.setAttribute("role","log");log.setAttribute("aria-live","polite");log.setAttribute("aria-relevant","additions");
 const chips=el("div","chips");
 const ai=el("div","ai");ai.hidden=true;
@@ -54,7 +56,8 @@ function bubble(text,user=false,labels=[]){const b=el("div",user?"bubble user":"
 function answer(l){const valid=Object.hasOwn(ANSWERS,l)?l:"UNKNOWN";let text=ANSWERS[valid],links=[];
  if(valid==="BOOKING"){if(bookingURL){links.push(["Choose a consultation",bookingURL]);}else{text="Property managers can request a 30-minute consultation Monday–Friday, 9 a.m.–5 p.m. Central. Online booking is not yet enabled; please contact MetroMaid or request a quote. Property walkthroughs are arranged afterward.";}}
  if(["BOOKING","PRICING","CONTACT","UNKNOWN","PET","MAKE_READY","RESIDENT"].includes(valid))links.push(["Request a quote",QUOTE],["Call MetroMaid",PHONE],["Email MetroMaid",EMAIL]);
- bubble(text,false,links);
+ const b=bubble(text,false,links);
+ if(valid==='BOOKING'){const request=makeBtn('chip','Request consultation',()=>{request.disabled=true;consultationForm(b);log.scrollTop=log.scrollHeight;});b.append(request);}
 }
 function resetAI(){generation++;pending="";ai.hidden=true;aiAsk.disabled=false;if(widgetId!==null){try{window.turnstile?.remove(widgetId);}catch{}widgetId=null;}challenge.replaceChildren();}
 function ask(q){resetAI();q=q.trim();if(!q)return;
